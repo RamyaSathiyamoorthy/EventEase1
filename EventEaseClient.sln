@@ -1,0 +1,24 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.5.2.0
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EventEaseClient", "EventEaseClient.csproj", "{E491A2FF-5607-D6D6-9271-F986AD5B5A11}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{E491A2FF-5607-D6D6-9271-F986AD5B5A11}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E491A2FF-5607-D6D6-9271-F986AD5B5A11}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E491A2FF-5607-D6D6-9271-F986AD5B5A11}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E491A2FF-5607-D6D6-9271-F986AD5B5A11}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {5FB183E6-C8F9-45A8-80EA-5C00930DD92F}
+	EndGlobalSection
+EndGlobal

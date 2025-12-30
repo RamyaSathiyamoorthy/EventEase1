@@ -1,0 +1,69 @@
+@page "/events/{id:guid}"
+@using EventEaseClient.Models
+@using EventEaseClient.Services
+@inject IEventService EventService
+@inject UserSession Session
+
+<h3>Event Details</h3>
+
+@if (isLoading)
+{
+    <div class="alert alert-info">Loading event details...</div>
+}
+else if (evt is null)
+{
+    <div class="alert alert-warning">Event not found.</div>
+}
+else
+{
+    <div class="row g-4">
+        <div class="col-12 col-lg-8">
+            <h1>@evt.Name</h1>
+            <p class="text-muted">
+                <i class="bi bi-calendar-event me-1"></i>
+                @formattedDateTime<br />
+                <i class="bi bi-geo-alt me-1"></i>@evt.Location
+            </p>
+            <p>@evt.Description</p>
+        </div>
+        <div class="col-12 col-lg-4">
+            <div class="card">
+                <div class="card-body">
+                    <p><strong>Price:</strong> ₹@evt.Price</p>
+                    <p><strong>Seats left:</strong> @(evt.Capacity - evt.RegisteredCount)</p>
+                    <a class="btn btn-primary w-100" 
+                       href="/register/@evt.Id" 
+                       disabled="@(evt.Capacity <= evt.RegisteredCount)">
+                        @(evt.Capacity <= evt.RegisteredCount ? "Sold Out" : "Register")
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <hr class="my-4" />
+    <a class="btn btn-outline-secondary" href="/events">Back to events</a>
+}
+
+@code {
+    [Parameter] public Guid id { get; set; }
+    private EventModel? evt;
+    private bool isLoading = true;
+    private string formattedDateTime = string.Empty;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        isLoading = true;
+        evt = await EventService.GetEventByIdAsync(id);
+        if (evt != null)
+        {
+            // Format date and time in C# for better compatibility
+            formattedDateTime = evt.Date.ToLocalTime().ToString("dddd, MMM d, yyyy h:mm tt");
+        }
+        else
+        {
+            formattedDateTime = string.Empty;
+        }
+        Session.AddPage($"/events/{id}");
+        isLoading = false;
+    }
+}

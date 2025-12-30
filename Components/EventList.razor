@@ -1,0 +1,42 @@
+<!-- Components/EventList.razor -->
+@using EventEaseClient.Models
+@using EventEaseClient.Services
+@inject IEventService EventService
+
+<h1 class="mb-3">Browse events</h1>
+
+<input class="form-control mb-3" placeholder="Search by name or location" @bind="query" />
+
+@if (events is null)
+{
+    <p>Loading events…</p>
+}
+else if (!filtered.Any())
+{
+    <div class="alert alert-info">No events match your search.</div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var e in filtered)
+        {
+            <div class="col-12 col-md-6 col-lg-4">
+                <EventCard Event="e" />
+            </div>
+        }
+    </div>
+}
+
+@code {
+    private List<EventModel>? events;
+    private string query = "";
+    private IEnumerable<EventModel> filtered => string.IsNullOrWhiteSpace(query)
+        ? events ?? Enumerable.Empty<EventModel>()
+        : (events ?? Enumerable.Empty<EventModel>())
+            .Where(e => (e.Name + " " + e.Location).Contains(query, StringComparison.OrdinalIgnoreCase));
+
+    protected override async Task OnInitializedAsync()
+    {
+        events = await EventService.GetEventsAsync();
+    }
+}

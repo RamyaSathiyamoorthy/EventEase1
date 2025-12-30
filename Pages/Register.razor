@@ -1,0 +1,97 @@
+@page "/register/{id:guid}"
+@using EventEaseClient.Services
+@using EventEaseClient.Models
+@using System.ComponentModel.DataAnnotations
+@using Microsoft.AspNetCore.Components.Forms
+@inject IEventService EventService
+@inject NavigationManager Nav
+@inject UserSession Session
+
+<h1>Register</h1>
+
+@if (evt is null)
+{
+    <div class="alert alert-warning">Event not found.</div>
+}
+else
+{
+    <EditForm Model="form" OnValidSubmit="HandleSubmit">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+
+        <div class="mb-3">
+            <label class="form-label">Event</label>
+            <input class="form-control" value="@evt.Name" disabled />
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Full Name</label>
+                <InputText class="form-control" @bind-Value="form.FullName" />
+                <ValidationMessage For="@(() => form.FullName)" />
+            </div>
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Email</label>
+                <InputText class="form-control" @bind-Value="form.Email" />
+                <ValidationMessage For="@(() => form.Email)" />
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Tickets</label>
+            <InputNumber class="form-control" @bind-Value="form.Tickets" />
+            <ValidationMessage For="@(() => form.Tickets)" />
+        </div>
+
+        <button class="btn btn-primary">Confirm registration</button>
+        <a class="btn btn-outline-secondary ms-2" href="/events/@evt.Id">Cancel</a>
+    </EditForm>
+}
+
+@code {
+    [Parameter] public Guid id { get; set; }
+    private EventModel? evt;
+    private RegistrationForm form = new();
+
+    protected override async Task OnParametersSetAsync()
+    {
+        evt = await EventService.GetEventByIdAsync(id);
+        Session.AddPage($"/register/{id}");
+    }
+
+    private async Task HandleSubmit(EditContext context)
+    {
+        // Store user info in session
+        Session.UserName = form.FullName;
+        Session.UserEmail = form.Email;
+
+        // Track tickets in session
+        Session.RegisterTickets(id, form.Tickets);
+
+        // Track attendance (one entry per ticket)
+        for (int i = 0; i < form.Tickets; i++)
+        {
+            Session.RegisterAttendance(id, form.FullName, form.Email);
+        }
+
+        // Call service to register
+        await EventService.RegisterForEventAsync(id, form.Tickets);
+
+        // Navigate back to event details
+        Nav.NavigateTo($"/events/{id}");
+    }
+
+    private class RegistrationForm
+    {
+        [Required(ErrorMessage = "Full name is required")]
+        [StringLength(100, ErrorMessage = "Name must be under 100 characters")]
+        public string FullName { get; set; } = "";
+
+        [Required(ErrorMessage = "Email is required")]
+        [EmailAddress(ErrorMessage = "Invalid email address")]
+        public string Email { get; set; } = "";
+
+        [Range(1, 10, ErrorMessage = "Select between 1 and 10 tickets")]
+        public int Tickets { get; set; } = 1;
+    }
+}

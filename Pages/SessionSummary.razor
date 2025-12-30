@@ -1,0 +1,66 @@
+@page "/session"
+@using EventEaseClient.Services
+@inject UserSession Session
+
+
+
+<h2>Session Summary</h2>
+
+<div class="mb-3">
+    <strong>User Name:</strong> @(Session.UserName ?? "Not provided")<br />
+    <strong>Email:</strong> @(Session.UserEmail ?? "Not provided")<br />
+    <strong>Session ID:</strong> @Session.SessionId<br />
+    <strong>Started:</strong> @Session.StartTime
+</div>
+
+<h3>Navigation History</h3>
+<ul>
+    @foreach (var navPage in Session.NavigationHistory)
+    {
+        <li>@navPage</li>
+    }
+</ul>
+
+
+<h3>Tickets Registered</h3>
+@if (Session.TicketsByEvent.Count == 0)
+{
+    <p>No tickets registered.</p>
+}
+else
+{
+    <ul>
+        @foreach (var kvp in Session.TicketsByEvent)
+        {
+            <li>
+                <strong>Event ID:</strong> @kvp.Key<br />
+                <strong>Tickets:</strong> @kvp.Value
+            </li>
+        }
+    </ul>
+}
+
+
+<h3>Attendance Tracker</h3>
+@if (Session.Attendance.Count == 0)
+{
+    <p>No attendance recorded.</p>
+}
+else
+{
+    <ul>
+        @foreach (var att in Session.Attendance)
+        {
+            <li>
+                <strong>Event ID:</strong> @att.Key
+                <ul>
+                    @foreach (var person in att.Value)
+                    {
+                        <li><strong>Name:</strong> @person.Name, <strong>Email:</strong> @person.Email</li>
+                    }
+                </ul>
+            </li>
+        }
+    </ul>
+}
+<p><a href="/events">Back to Events</a></p>

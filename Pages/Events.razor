@@ -1,0 +1,35 @@
+@page "/events"
+@using EventEaseClient.Models
+@using EventEaseClient.Services
+@using EventEaseClient.Components
+@inject IEventService EventService
+@inject UserSession Session
+
+<h1>Events</h1>
+
+@if (events is null)
+{
+    <div class="alert alert-info">Loading events...</div>
+}
+else if (!events.Any())
+{
+    <div class="alert alert-warning">No events available.</div>
+}
+else
+{
+    <Virtualize Items="@events" Context="evt">
+        <div class="col-md-4 mb-3">
+            <EventCard Event="evt" />
+        </div>
+    </Virtualize>
+}
+
+@code {
+    private List<EventModel>? events;
+
+    protected override async Task OnInitializedAsync()
+    {
+        events = await EventService.GetEventsAsync();
+        Session.AddPage("/events");
+    }
+}
